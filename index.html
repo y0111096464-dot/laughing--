@@ -176,7 +176,7 @@
             <div id="home" class="page-content active">
                 <div style="background: linear-gradient(135deg, var(--card-bg), #0f172a); padding: 30px; border-radius: 20px; margin-bottom: 30px; border: 1px solid var(--main-blue);">
                     <h1 class="editable" id="txt-hero-title">أهلاً بك في مكتبة البرمجيات</h1>
-                    <p class="editable" id="txt-hero-desc" style="color:var(--text-gray)">نحن نوفر لك أفضل الأدوات التقنية المعدلة بأحدث الإصدارات.</p>
+                    <p class="editable" id="txt-hero-desc" style="color:var(--text-gray)">نحن نوفر لك أفضل الأدوات التقنية المعدلة بأحدث الإصدارات.[...]</p>
                 </div>
                 <h2 style="margin-bottom: 20px;"><i class="fas fa-bolt" style="color:gold"></i> أحدث المضاف</h2>
                 <div class="grid" id="master-grid"></div>
@@ -190,123 +190,13 @@
         <aside>
             <div style="background:var(--card-bg); padding:20px; border-radius:15px; border:1px solid #334155;">
                 <h4 class="editable" id="txt-side-title">إعلانات وتنبيهات</h4>
-                <p class="editable" id="txt-side-desc" style="font-size:13px; color:var(--text-gray)">تابع قناتنا على التيليجرام للحصول على تحديثات يومية فورية.</p>
+                <p class="editable" id="txt-side-desc" style="font-size:13px; color:var(--text-gray)">تابع قناتنا على التيليجرام للحصول على تحديثات يومي[...]</p>
                 <a href="#" style="color:var(--main-blue); font-weight:bold; text-decoration:none; font-size:14px;">انضم الآن <i class="fas fa-external-link-alt"></i></a>
             </div>
         </aside>
     </div>
 
-    <script>
-        let isAdmin = false;
-        let posts = JSON.parse(localStorage.getItem('myPosts_v5')) || [];
+    <script type="module" src="scripts/app.js"></script>
 
-        // تشغيل النظام
-        window.onload = function() {
-            render();
-            loadInterface();
-            
-            // مستمع الحدث للزر الأحمر (أضمن للأندرويد)
-            document.getElementById('admin-lock-btn').addEventListener('click', function() {
-                if(!isAdmin) {
-                    let p = prompt("كلمة السر:");
-                    if(p === "2006") {
-                        activateAdmin();
-                    } else { alert("خطأ!"); }
-                } else {
-                    document.getElementById('admin-modal').style.display = 'flex';
-                }
-            });
-        };
-
-        function activateAdmin() {
-            isAdmin = true;
-            document.body.classList.add('admin-active');
-            document.getElementById('lock-icon').className = "fas fa-plus";
-            document.getElementById('admin-lock-btn').style.background = "var(--admin-green)";
-            document.querySelectorAll('.editable').forEach(e => e.contentEditable = true);
-            document.getElementById('admin-modal').style.display = 'flex';
-            render();
-        }
-
-        function closeModal() { document.getElementById('admin-modal').style.display = 'none'; }
-
-        function handleCreate() {
-            const title = document.getElementById('post-title').value;
-            const img = document.getElementById('post-img').value || 'https://via.placeholder.com/300x170/1e293b/f8fafc?text=NusurTech';
-            const desc = document.getElementById('post-desc').value;
-            const url = document.getElementById('post-url').value;
-            const cat = document.getElementById('post-cat').value;
-
-            if(!title || !url) return alert("الرجاء إدخال الاسم والرابط");
-
-            posts.unshift({ id: Date.now(), title, img, desc, url, cat });
-            localStorage.setItem('myPosts_v5', JSON.stringify(posts));
-            render();
-            closeModal();
-            alert("تم النشر!");
-        }
-
-        function render() {
-            const grids = ['master-grid', 'grid-apps', 'grid-games', 'grid-courses'];
-            grids.forEach(g => document.getElementById(g).innerHTML = "");
-
-            posts.forEach(p => {
-                const html = `
-                    <div class="card">
-                        <button class="delete-btn" onclick="handleDelete(${p.id})" style="display:${isAdmin?'block':'none'}">×</button>
-                        <img src="${p.img}">
-                        <div class="card-body">
-                            <span class="category-badge">${p.cat}</span>
-                            <h3 class="card-title">${p.title}</h3>
-                            <p class="card-desc">${p.desc}</p>
-                            <a href="${p.url}" class="download-link">تحميل الآن</a>
-                        </div>
-                    </div>`;
-                document.getElementById('master-grid').innerHTML += html;
-                if(document.getElementById('grid-'+p.cat)) {
-                    document.getElementById('grid-'+p.cat).innerHTML += html;
-                }
-            });
-        }
-
-        window.handleDelete = function(id) {
-            if(confirm("حذف المنشور؟")) {
-                posts = posts.filter(p => p.id !== id);
-                localStorage.setItem('myPosts_v5', JSON.stringify(posts));
-                render();
-            }
-        }
-
-        function showPage(pId) {
-            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
-            document.getElementById(pId).classList.add('active');
-            document.getElementById('nav-' + pId).classList.add('active');
-            window.scrollTo(0,0);
-        }
-
-        function handleSaveTexts() {
-            const ui = {
-                logo: document.getElementById('txt-logo').innerText,
-                ht: document.getElementById('txt-hero-title').innerText,
-                hd: document.getElementById('txt-hero-desc').innerText,
-                st: document.getElementById('txt-side-title').innerText,
-                sd: document.getElementById('txt-side-desc').innerText
-            };
-            localStorage.setItem('interface_v5', JSON.stringify(ui));
-            alert("تم حفظ نصوص الواجهة!");
-        }
-
-        function loadInterface() {
-            const saved = JSON.parse(localStorage.getItem('interface_v5'));
-            if(saved) {
-                document.getElementById('txt-logo').innerText = saved.logo;
-                document.getElementById('txt-hero-title').innerText = saved.ht;
-                document.getElementById('txt-hero-desc').innerText = saved.hd;
-                document.getElementById('txt-side-title').innerText = saved.st;
-                document.getElementById('txt-side-desc').innerText = saved.sd;
-            }
-        }
-    </script>
 </body>
 </html>
